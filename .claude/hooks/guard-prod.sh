@@ -25,6 +25,17 @@ case "$tool" in
       reason="Accès au fichier de secrets $base."
     fi
     ;;
+  mcp__*[Ss]upabase*__*)
+    op="${tool##*__}"
+    case "$op" in
+      apply_migration|execute_sql|deploy_edge_function|create_edge_function_secret)
+        reason="Outil MCP Supabase ($op) qui peut modifier la base ou les fonctions de production."
+        ;;
+      create_project|pause_project|restore_project|create_branch|delete_branch|merge_branch|reset_branch|rebase_branch)
+        reason="Outil MCP Supabase ($op) qui modifie un projet ou une branche Supabase."
+        ;;
+    esac
+    ;;
 esac
 
 if [ -n "$reason" ]; then
