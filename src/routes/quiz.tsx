@@ -10,13 +10,13 @@ export const Route = createFileRoute("/quiz")({
       {
         name: "description",
         content:
-          "Six questions sur tes attentes, l’attirance et les rencontres. Ton bilan personnalisé est gratuit, avec envoi par e-mail facultatif.",
+          "Six questions sur tes attentes, l’attirance et les rencontres : bilan personnalisé gratuit envoyé par e-mail.",
       },
       { property: "og:title", content: "Qu’as-tu envie de vivre à deux ?" },
       {
         property: "og:description",
         content:
-          "Découvre ce que tu recherches dans une rencontre avec un bilan construit à partir de tes six réponses.",
+          "Découvre ce que tu recherches dans une rencontre : bilan personnalisé gratuit envoyé par e-mail, construit à partir de tes six réponses.",
       },
       { property: "og:url", content: `${SITE_URL}/quiz` },
     ],

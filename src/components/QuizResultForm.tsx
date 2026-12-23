@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { quizSubmissionSchema } from "@/lib/quiz-submission";
 import { DATING_QUIZ_VERSION, DATING_QUIZ_CONSENT_VERSION } from "@/lib/dating-quiz";
 
-export function QuizResultForm({ answers }: { answers: number[] }) {
+export function QuizResultForm({ answers, onSaved }: { answers: number[]; onSaved: () => void }) {
   const [choice, setChoice] = useState<"yes" | "no" | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [notice, setNotice] = useState("");
@@ -27,7 +27,7 @@ export function QuizResultForm({ answers }: { answers: number[] }) {
       website: "",
     });
     if (!parsed.success) return setNotice("Vérifiez votre prénom, votre e-mail et les cases à cocher.");
-    if (!supabase) return setNotice("L’envoi est indisponible pour le moment. Votre résultat reste visible.");
+    if (!supabase) return setNotice("L’envoi est indisponible pour le moment. Réessayez dans quelques instants.");
     setStatus("sending");
     setNotice("");
     try {
@@ -40,7 +40,8 @@ export function QuizResultForm({ answers }: { answers: number[] }) {
         setNotice(message);
         return;
       }
-      setStatus(data.email_sent ? "done" : "idle");
+      setStatus("done");
+      onSaved();
       setNotice([
         data.email_sent ? "Votre résultat a été envoyé par e-mail. Pensez à vérifier les indésirables." :
           "Vos réponses sont enregistrées, mais l’e-mail n’a pas pu être envoyé. Votre résultat reste affiché ici.",
@@ -54,8 +55,8 @@ export function QuizResultForm({ answers }: { answers: number[] }) {
   }
 
   return <section className="mt-8 rounded-2xl border border-[#efbf87]/40 bg-[#361c25] p-5 sm:p-6" aria-labelledby="quiz-email-title">
-    <h2 id="quiz-email-title" className="font-display text-2xl">Reçois ton bilan personnalisé</h2>
-    <p className="mt-3 text-base leading-relaxed text-[#e2d1c9]">Tes attentes, tes envies et des pistes pour faire connaissance, à partir de tes six réponses. L’envoi est gratuit et facultatif.</p>
+    <h2 id="quiz-email-title" className="font-display text-2xl">Reçois ton bilan personnalisé par e-mail</h2>
+    <p className="mt-3 text-base leading-relaxed text-[#e2d1c9]">Tes attentes, tes envies et des pistes pour faire connaissance, à partir de tes six réponses. Indique ton prénom et ton e-mail : ton bilan s’affiche ici et t’est envoyé gratuitement.</p>
     {status !== "done" && <form onSubmit={submit} onChange={() => { if (status === "idle") requestId.current = null; }} className="mt-5 space-y-5">
       <fieldset disabled={status === "sending"} className="space-y-5">
         <label className="block text-base">Ton prénom
