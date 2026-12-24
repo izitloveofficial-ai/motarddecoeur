@@ -254,6 +254,59 @@
           "voice": "C'est gratuit et sans engagement. On t'attend ! Le lien est dans la bio."
         }
       ]
+    },
+    {
+      "id": "07-joyeux-noel",
+      "theme": "noel",
+      "music": "noel",
+      "caption": "Joyeux Noël les motards et les motardes 🎄🏍️ Cette année, offre-toi le plus beau des cadeaux : rencontrer quelqu'un qui partage ta passion. Préinscription gratuite à Motards de Cœur, lien en bio ❤️",
+      "hashtags": "#joyeuxnoel #noel #motard #motarde #moto #noelamoto #rencontre #motardsdecoeur",
+      "scenes": [
+        {
+          "bg": "cta-road.jpg",
+          "kicker": "Joyeux Noël",
+          "title": "Joyeux Noël les *motards* !",
+          "text": "Et les motardes, bien sûr.",
+          "duration": 3.4,
+          "voice": "Joyeux Noël à tous les motards… et à toutes les motardes !"
+        },
+        {
+          "bg": "event-alps.jpg",
+          "kicker": "24 décembre",
+          "title": "Cette année, le Père Noël passe *en moto*",
+          "titleSize": 100,
+          "duration": 3.4,
+          "voice": "Cette année, le Père Noël passe en moto."
+        },
+        {
+          "bg": "hero-sunset.jpg",
+          "kicker": "Le plus beau cadeau",
+          "title": "Quelqu'un qui partage ta *passion*",
+          "titleSize": 104,
+          "text": "Une balade à deux, sous les étoiles.",
+          "duration": 3.6,
+          "voice": "Le plus beau des cadeaux ? Rencontrer quelqu'un qui partage ta passion."
+        },
+        {
+          "bg": "bike-dark.jpg",
+          "kicker": "Bientôt",
+          "title": "Motards de *Cœur*",
+          "text": "L'appli de rencontre 100 % motards et motardes arrive bientôt.",
+          "duration": 3.6,
+          "voice": "Motards de Cœur, l'appli de rencontre cent pour cent motards, arrive très bientôt."
+        },
+        {
+          "bg": "community-ride.jpg",
+          "cta": true,
+          "kicker": "Cadeau de Noël",
+          "title": "Réserve ta *place*",
+          "titleSize": 96,
+          "perks": ["100 % gratuit", "Sans engagement", "Prévenu(e) en priorité"],
+          "button": "Lien en bio",
+          "duration": 5.2,
+          "voice": "Fais-toi ce cadeau : la préinscription est gratuite et sans engagement. Le lien est dans la bio. Joyeux Noël !"
+        }
+      ]
     }
   ]
 }

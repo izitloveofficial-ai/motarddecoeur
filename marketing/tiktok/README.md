@@ -60,6 +60,13 @@ Pour changer de logo, remplacer ce fichier (PNG ou JPG, idéalement 1000 px ou p
 blanche devient transparente automatiquement ; un léger halo clair garde le texte gris lisible sur
 les fonds sombres.
 
+### Vidéos de fête (Noël)
+
+Ajouter `"theme": "noel"` à une vidéo de `videos.json` : neige qui tombe, guirlande lumineuse, bonnet de
+Père Noël sur le logo. Avec `"music": "noel"`, une musique de fond « Jingle Bells » est ajoutée sous la voix
+(mélodie du domaine public, jouée note par note par `musique.mjs` : aucun enregistrement protégé).
+Exemple : vidéo `07-joyeux-noel`.
+
 ### Créer une nouvelle vidéo
 
 Copier un bloc de `videos.json`, changer l'`id` et les scènes :

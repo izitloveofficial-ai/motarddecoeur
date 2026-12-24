@@ -6,6 +6,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { FFMPEG, HERE, loadChromium } from "./lib.mjs";
+import { jingleBells } from "./musique.mjs";
 
 const FPS = 30;
 const args = process.argv.slice(2);
@@ -70,7 +71,8 @@ function writeWav(file, rate, samples) {
 
 /** Synthétise chaque réplique, allonge les scènes trop courtes et renvoie la piste voix (ou null). */
 function buildVoiceTrack(video) {
-  if (!hasVoice || !video.scenes.some((s) => s.voice)) return null;
+  if (!hasVoice || !video.scenes.some((s) => s.voice))
+    return video.music === "noel" ? mixMusic(video, null) : null;
   const clips = video.scenes.map((s, i) => {
     if (!s.voice) return null;
     const file = `${outDir}/.voix-${video.id}-${i}.wav`;
@@ -102,8 +104,42 @@ function buildVoiceTrack(video) {
       );
     start += s.duration;
   });
+  if (video.music !== "noel") {
+    const file = `${outDir}/.voix-${video.id}.wav`;
+    writeWav(file, rate, track);
+    return file;
+  }
+  return mixMusic(video, { rate, track });
+}
+
+/** Ajoute la musique de Noël sous la voix (baissée pendant que la voix parle). */
+function mixMusic(video, voice) {
+  const RATE = 44100;
+  const total = video.scenes.reduce((sum, s) => sum + s.duration, 0);
+  const music = jingleBells(total, RATE);
+  const out = new Int16Array(music.length);
+  const ratio = voice ? voice.rate / RATE : 0;
+  let duck = 1;
+  for (let i = 0; i < out.length; i++) {
+    let v = 0;
+    let speaking = false;
+    if (voice) {
+      const p = i * ratio;
+      const j = Math.floor(p);
+      const a = voice.track[j] ?? 0;
+      const b = voice.track[j + 1] ?? 0;
+      v = (a + (p - j) * (b - a)) / 32768;
+      // Voix active si un échantillon proche (±0,15 s) est non nul.
+      const w = Math.floor(0.15 * voice.rate);
+      speaking = voice.track[Math.max(0, j - w)] !== 0 || voice.track[j + w] !== 0 || a !== 0;
+    }
+    const target = speaking ? 0.4 : 1; // volume musique : discrète sous la voix
+    duck += (target - duck) * (target < duck ? 0.0006 : 0.00008);
+    const m = music[i] * duck;
+    out[i] = Math.max(-32767, Math.min(32767, Math.round((v * 0.9 + m * 0.45) * 32767)));
+  }
   const file = `${outDir}/.voix-${video.id}.wav`;
-  writeWav(file, rate, track);
+  writeWav(file, RATE, out);
   return file;
 }
 

@@ -178,6 +178,61 @@
         color: #d8cbc4;
         letter-spacing: 0.02em;
       }
+      /* Logo dans une boîte : permet d'y poser des accessoires (bonnet de Noël). */
+      .logo-box {
+        position: relative;
+      }
+      .logo-box > .logo {
+        display: block;
+        width: 100%;
+      }
+      /* ——— Thème Noël ——— */
+      .hat {
+        position: absolute;
+        left: -16%;
+        top: -26%;
+        width: 82%;
+        transform: rotate(-20deg);
+        transform-origin: 30% 80%;
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      }
+      .noel .shade {
+        background:
+          linear-gradient(
+            180deg,
+            rgba(10, 16, 34, 0.55) 0%,
+            rgba(10, 16, 34, 0.12) 30%,
+            rgba(18, 11, 11, 0.35) 55%,
+            rgba(18, 11, 11, 0.92) 100%
+          ),
+          radial-gradient(ellipse at 50% 60%, rgba(163, 34, 43, 0.2), transparent 70%);
+      }
+      .noel .kicker {
+        border-color: rgba(246, 217, 141, 0.8);
+        background: linear-gradient(135deg, rgba(196, 30, 40, 0.85), rgba(120, 14, 22, 0.85));
+        color: #fff4dc;
+      }
+      .noel .button {
+        background: linear-gradient(135deg, #d4333c, #8e1018);
+        border-top: 14px solid #fbfbff;
+        box-shadow:
+          0 0 0 4px rgba(226, 180, 95, 0.7),
+          0 18px 50px rgba(163, 34, 43, 0.6);
+      }
+      #snow,
+      #lights {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .ground {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 260px;
+        background: linear-gradient(0deg, rgba(240, 246, 255, 0.28), transparent);
+      }
     </style>
   </head>
   <body>
@@ -194,12 +249,38 @@
       // *mot* → mot en italique doré
       const rich = (s) => esc(s).replace(/\*(.+?)\*/g, "<em>$1</em>");
 
+      // Bonnet de Père Noël (dessin vectoriel), posé sur le coin du logo pour le thème Noël.
+      const HAT = `<svg class="hat" viewBox="0 0 280 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="hr" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff4a4f"/><stop offset=".55" stop-color="#d11c26"/><stop offset="1" stop-color="#7d0c14"/>
+          </linearGradient>
+          <radialGradient id="hf" cx=".4" cy=".35" r=".75">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f1f4"/><stop offset="1" stop-color="#cfd3dc"/>
+          </radialGradient>
+        </defs>
+        <path d="M24 156 C 34 76, 96 16, 172 20 C 222 24, 250 62, 250 112 C 236 84, 214 68, 190 70 C 170 92, 168 128, 182 156 Z" fill="url(#hr)"/>
+        <path d="M58 132 C 72 84, 112 44, 162 38" stroke="rgba(255,255,255,.25)" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M196 74 C 218 72, 240 88, 248 108" stroke="rgba(0,0,0,.25)" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g fill="url(#hf)">
+          <rect x="6" y="140" width="196" height="46" rx="23"/>
+          ${Array.from({ length: 9 }, (_, i) => `<circle cx="${18 + i * 22}" cy="${i % 2 ? 142 : 184}" r="${i % 2 ? 9 : 8}"/>`).join("")}
+          <circle cx="252" cy="126" r="25"/>
+          <circle cx="238" cy="112" r="11"/><circle cx="268" cy="116" r="10"/><circle cx="262" cy="144" r="11"/><circle cx="240" cy="142" r="10"/>
+        </g>
+      </svg>`;
+      const logoBox = (cls, opts) =>
+        `<div class="${cls} logo-box"><img class="logo" src="${opts.logo}" alt="Motards de Cœur">${opts.noel ? HAT : ""}</div>`;
+
       let scenes = [];
       let total = 0;
       const FADE = 0.45;
 
+      let noel = null;
       window.setup = (video, opts) => {
+        opts = { ...opts, noel: video.theme === "noel" };
         const stage = document.getElementById("stage");
+        if (opts.noel) document.body.classList.add("noel");
         let start = 0;
         scenes = video.scenes.map((s, i) => {
           const el = document.createElement("section");
@@ -212,7 +293,7 @@
             <div class="bg" style="background-image:url('${opts.assets}/${s.bg}')"></div>
             <div class="shade"></div>
             <div class="copy">
-              ${s.cta ? `<img class="logo cta-logo" src="${opts.logo}" alt="Motards de Cœur">` : ""}
+              ${s.cta ? logoBox("cta-logo", opts) : ""}
               ${s.kicker ? `<div class="kicker">${esc(s.kicker)}</div>` : ""}
               <h1 class="title" style="${s.titleSize ? `font-size:${s.titleSize}px` : ""}">${words}</h1>
               ${s.text ? `<p class="text">${rich(s.text)}</p>` : ""}
@@ -228,9 +309,12 @@
         total = start;
         stage.insertAdjacentHTML(
           "beforeend",
-          `<div class="progress"><i></i></div>
-           <img class="logo brand" src="${opts.logo}" alt="Motards de Cœur">`,
+          (opts.noel
+            ? `<div class="ground"></div><canvas id="lights" width="1080" height="1920"></canvas><canvas id="snow" width="1080" height="1920"></canvas>`
+            : "") +
+            `<div class="progress"><i></i></div>${logoBox("brand", opts)}`,
         );
+        if (opts.noel) noel = setupNoel();
         return total;
       };
 
@@ -286,7 +370,76 @@
           ? 1 - clamp((t - last.start + FADE) / FADE)
           : 1;
         document.querySelector(".progress i").style.width = `${clamp(t / total) * 100}%`;
+        if (noel) noel(t);
       };
+
+      // Neige et guirlande lumineuse, calculées à partir de t : même image à chaque rendu.
+      function setupNoel() {
+        let seed = 7;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const flakes = Array.from({ length: 140 }, () => {
+          const z = rnd(); // profondeur : les flocons proches sont plus gros, plus rapides
+          return {
+            x: rnd() * 1080,
+            y: rnd() * 2000,
+            r: 2.5 + z * 7,
+            v: 70 + z * 170,
+            sway: 15 + rnd() * 45,
+            f: 0.3 + rnd() * 0.6,
+            ph: rnd() * 6.28,
+            a: 0.4 + z * 0.45,
+          };
+        });
+        const sprite = document.createElement("canvas");
+        sprite.width = sprite.height = 64;
+        const sg = sprite.getContext("2d");
+        const grad = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, "rgba(255,255,255,1)");
+        grad.addColorStop(0.45, "rgba(255,255,255,.85)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        sg.fillStyle = grad;
+        sg.fillRect(0, 0, 64, 64);
+        const snow = document.getElementById("snow").getContext("2d");
+        const lights = document.getElementById("lights").getContext("2d");
+        // Guirlande : fil qui pend en haut de l'écran, ampoules rouges, dorées et vertes.
+        const COLORS = ["#ff3b45", "#ffd36b", "#3ddc84", "#ff3b45", "#ffffff", "#ffd36b"];
+        const wire = (x) => 18 + 70 * Math.pow(Math.sin((x / 1080) * Math.PI * 3), 2);
+        const bulbs = Array.from({ length: 19 }, (_, i) => ({ x: 30 + i * 57, c: COLORS[i % 6], ph: i * 1.7 }));
+        return (t) => {
+          snow.clearRect(0, 0, 1080, 1920);
+          for (const f of flakes) {
+            const y = ((f.y + f.v * t) % 2000) - 60;
+            const x = (f.x + Math.sin(t * f.f * 2 + f.ph) * f.sway + 1080) % 1080;
+            snow.globalAlpha = f.a;
+            snow.drawImage(sprite, x - f.r * 2, y - f.r * 2, f.r * 4, f.r * 4);
+          }
+          snow.globalAlpha = 1;
+          lights.clearRect(0, 0, 1080, 1920);
+          lights.strokeStyle = "rgba(30,40,30,.9)";
+          lights.lineWidth = 4;
+          lights.beginPath();
+          for (let x = 0; x <= 1080; x += 6) x ? lights.lineTo(x, wire(x)) : lights.moveTo(x, wire(x));
+          lights.stroke();
+          for (const b of bulbs) {
+            const y = wire(b.x) + 16;
+            const on = 0.55 + 0.45 * Math.max(0, Math.sin(t * 3 + b.ph));
+            const g = lights.createRadialGradient(b.x, y, 0, b.x, y, 46);
+            g.addColorStop(0, b.c);
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            lights.globalAlpha = 0.55 * on;
+            lights.fillStyle = g;
+            lights.fillRect(b.x - 46, y - 46, 92, 92);
+            lights.globalAlpha = 0.6 + 0.4 * on;
+            lights.fillStyle = b.c;
+            lights.beginPath();
+            lights.ellipse(b.x, y, 9, 14, 0, 0, 6.29);
+            lights.fill();
+            lights.fillStyle = "#2b2f2b";
+            lights.fillRect(b.x - 5, y - 20, 10, 8);
+          }
+          lights.globalAlpha = 1;
+        };
+      }
     </script>
   </body>
 </html>
